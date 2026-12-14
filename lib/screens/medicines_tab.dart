@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import 'prescription_page.dart';
 
 class MedicinesTab extends StatelessWidget {
   const MedicinesTab({super.key});
@@ -15,11 +16,8 @@ class MedicinesTab extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(s.t('medicines'))),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          builder: (_) => const _AddMedicineSheet(),
-        ),
+        onPressed: () =>
+            showAddMedicineChooser(context, singleSheet: const _AddMedicineSheet()),
         icon: const Icon(Icons.add),
         label: Text(s.t('add_medicine')),
       ),
@@ -45,7 +43,7 @@ class MedicinesTab extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium),
                     ]),
                     const SizedBox(height: 4),
-                    Text(m.dosage),
+                    Text([m.dosage, if (m.note.isNotEmpty) m.note].join(' · ')),
                     const SizedBox(height: 10),
                     Row(children: [
                       m.isLow
@@ -70,6 +68,41 @@ class MedicinesTab extends StatelessWidget {
                 ),
               ),
             ),
+          if (s.prescriptions.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            const Text('Prescriptions',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            for (final rx in s.prescriptions)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Panel(
+                  child: Row(children: [
+                    rx.image != null
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.memory(rx.image!,
+                                width: 48, height: 48, fit: BoxFit.cover),
+                          )
+                        : const Icon(Icons.description_rounded,
+                            color: AppColors.primary, size: 36),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(rx.doctor.isEmpty ? 'Prescription' : rx.doctor,
+                              style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Text(
+                              '${rx.date.day} ${monthShort(rx.date.month)} ${rx.date.year} · ${rx.items.length} medicine(s)',
+                              style: const TextStyle(fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+          ],
         ],
       ),
     );

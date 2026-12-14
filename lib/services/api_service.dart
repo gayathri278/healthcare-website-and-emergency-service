@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import '../models/models.dart';
 
 /// All backend calls go through this class so the screens never change when
@@ -71,6 +72,33 @@ class ApiService {
     );
     _users.add(u);
     return u;
+  }
+
+  // ---------- prescription OCR ----------
+
+  /// Returns the raw text read from a prescription photo.
+  /// Right now this is a MOCK that returns a sample prescription.
+  /// TODO: replace with a real OCR engine, for example
+  ///   - on the phone: Google ML Kit text recognition
+  ///     (google_mlkit_text_recognition, works offline), or
+  ///   - on your server: Tesseract / Google Cloud Vision, sending [image].
+  /// The text is then parsed by PrescriptionParser, so only this function
+  /// changes when you plug in the real OCR.
+  Future<String> readPrescription(Uint8List image) async {
+    await Future.delayed(const Duration(milliseconds: 1800));
+    return '''
+Dr. Arjun Nair MBBS MD
+Palliative Care Specialist
+Date: 12/12/2026
+Patient: John Mathew   Age 66
+Rx
+1. Tab. Paracetamol 650 mg  1-1-1  x 5 days (after food)
+2. Tab. Morphine 10 mg  1-0-1  x 7 days
+3. Cap. Gabapentin 300 mg  HS  x 14 days
+4. Syp. Lactulose 10 ml  BD  for 1 week
+5. Tab. Pantoprazole 40 mg  OD before food  x 14 days
+6. Tab. Ondansetron  SOS
+''';
   }
 
   // ---------- reports & chatbot ----------

@@ -11,6 +11,7 @@ class Medicine {
   int stock;
   int refillAt;
   bool takenToday;
+  String note;
 
   Medicine({
     required this.id,
@@ -20,6 +21,7 @@ class Medicine {
     required this.stock,
     this.refillAt = 5,
     this.takenToday = false,
+    this.note = '',
   });
 
   bool get isLow => stock <= refillAt;
@@ -183,8 +185,6 @@ class PatientProfile {
   final String allergies;
   final List<String> conditions;
   final String medicines;
-  final int painLevel;
-  final String painLocation;
   final String mobility;
   final List<String> equipment;
   // Insurance and physician
@@ -229,8 +229,6 @@ class PatientProfile {
     this.allergies = '',
     this.conditions = const [],
     this.medicines = '',
-    this.painLevel = 0,
-    this.painLocation = '',
     this.mobility = '',
     this.equipment = const [],
     this.insurance = '',
@@ -272,5 +270,44 @@ class AuthUser {
     required this.role,
     required this.id,
     this.profile,
+  });
+}
+
+/// One medicine line of a prescription (typed in, or read by OCR).
+class RxItem {
+  String name;
+  String dose; // e.g. "650 mg"
+  String frequency; // one of kFrequencies, '' if unknown
+  int days; // 0 = unknown
+  String food; // one of kFoodTimings
+  int? quantity; // tablets / units supplied
+  final bool fromOcr;
+
+  RxItem({
+    this.name = '',
+    this.dose = '',
+    this.frequency = '',
+    this.days = 0,
+    this.food = 'Any time',
+    this.quantity,
+    this.fromOcr = false,
+  });
+
+  /// OCR lines with missing or doubtful fields are highlighted for the patient.
+  bool get needsReview =>
+      fromOcr &&
+      (name.trim().length < 3 || frequency.isEmpty || dose.trim().isEmpty);
+}
+
+class Prescription {
+  final String doctor;
+  final DateTime date;
+  final List<RxItem> items;
+  final Uint8List? image;
+  const Prescription({
+    required this.doctor,
+    required this.date,
+    required this.items,
+    this.image,
   });
 }

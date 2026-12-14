@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
+import '../services/prescription_parser.dart';
 
 DateTime _d(int days) => DateTime.now().add(Duration(days: days));
 
@@ -203,6 +204,39 @@ class AppState extends ChangeNotifier {
   void toggleTaken(Medicine m) {
     m.takenToday = !m.takenToday;
     m.stock += m.takenToday ? -1 : 1;
+    notifyListeners();
+  }
+
+  // ---------- prescriptions ----------
+  final List<Prescription> prescriptions = [];
+
+  /// Saves a prescription and builds the daily medicine schedule from it.
+  /// TODO: also send it to your backend (and the original photo).
+  void savePrescription(Prescription rx) {
+    prescriptions.insert(0, rx);
+    var n = 0;
+    for (final it in rx.items) {
+      final slots = PrescriptionParser.slotsFor(it.frequency);
+      final asNeeded = it.frequency.startsWith('Only');
+      final total = it.quantity ?? (it.days > 0 ? it.days * slots.length : 10);
+      final perRow = (total / slots.length).ceil();
+      final note = [
+        if (asNeeded) 'Only when needed',
+        if (it.food != 'Any time') it.food,
+        if (it.days > 0) 'for ${it.days} days',
+      ].join(' · ');
+      for (final time in slots) {
+        meds.add(Medicine(
+          id: 'rx${DateTime.now().microsecondsSinceEpoch}_${n++}',
+          name: it.name.trim(),
+          dosage: it.dose.trim().isEmpty ? '1 dose' : it.dose.trim(),
+          time: time,
+          stock: perRow,
+          refillAt: 3,
+          note: note,
+        ));
+      }
+    }
     notifyListeners();
   }
 

@@ -65,7 +65,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   String mobility = '';
   bool caregiverSame = true;
   bool caregiverLivesWith = true;
-  double pain = 0;
   final Set<String> conditions = {};
   final Set<String> equipment = {};
   final Set<String> services = {};
@@ -486,19 +485,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         multiChips('Other health conditions', conditionOptions, conditions),
         field('medicines', 'Current medicines (name and dose)',
             maxLines: 3, hint: 'One per line'),
-        label('Pain level today (0 = none, 10 = worst)'),
-        Slider(
-          value: pain,
-          min: 0,
-          max: 10,
-          divisions: 10,
-          label: pain.round().toString(),
-          onChanged: (v) => setState(() => pain = v),
-        ),
-        Center(child: Text('${pain.round()} / 10')),
-        const SizedBox(height: 8),
-        field('painLocation', 'Where is the pain?',
-            hint: 'e.g. lower back, abdomen'),
         dropdown('Mobility *', mobilityOptions, mobility, (v) => mobility = v,
             required: true),
         multiChips('Equipment or support needed at home', equipmentOptions,
@@ -605,8 +591,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       allergies: t('allergies'),
       conditions: conditions.toList(),
       medicines: t('medicines'),
-      painLevel: pain.round(),
-      painLocation: t('painLocation'),
       mobility: mobility,
       equipment: equipment.toList(),
       insurance: t('insurance'),
